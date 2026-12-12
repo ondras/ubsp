@@ -2,6 +2,10 @@
 
 #define BSP_H
 
+#ifndef BSP_MAX_AREAS
+#define BSP_MAX_AREAS 64
+#endif
+
 typedef enum {
 	BSP_TILE_WALL,
 	BSP_TILE_ROOM,

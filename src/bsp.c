@@ -14,8 +14,6 @@ typedef struct {
   int cut_position; // only valid if cut != CUT_NONE
 } bsp_area;
 
-#define MAX_AREAS 64
-
 static int bsp_split(bsp_area *area, bsp_area *new_areas, const bsp_config *config);
 static int bsp_split_vertical(bsp_area *area, bsp_area *new_areas, const bsp_config *config);
 static int bsp_split_horizontal(bsp_area *area, bsp_area *new_areas, const bsp_config *config);
@@ -32,7 +30,7 @@ static int random_in_range(int min, int max, float (*random)(void)) {
 
 
 int bsp_generate(bsp_config config) {
-  static bsp_area areas[MAX_AREAS];
+  static bsp_area areas[BSP_MAX_AREAS];
 
   if (config.max_rooms < 1) { return 1; }  // invalid max_rooms
   if (config.min_room_width + 2 > config.map_width || config.min_room_height + 2 > config.map_height) { return 1; }  // invalid room size
@@ -43,7 +41,7 @@ int bsp_generate(bsp_config config) {
     .cut = CUT_NONE
   };
 
-  int max_rooms = MIN(config.max_rooms, (MAX_AREAS + 1) / 2);
+  int max_rooms = MIN(config.max_rooms, (BSP_MAX_AREAS + 1) / 2);
   int max_areas = 2*max_rooms - 1;
 
   int index = 0;
