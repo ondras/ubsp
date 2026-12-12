@@ -48,7 +48,7 @@ export function bsp_generate(config: Config) {
   let index = 0;
 
   while (index < areas.length) {
-    if (areas.length + 2 > maxAreas) { break; } // no free space in stack
+    if (areas.length + 2 > maxAreas) { break; }
     let newAreas = bsp_split(areas[index], config);
     areas.push(...newAreas);
     index++;
