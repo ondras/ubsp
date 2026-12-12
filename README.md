@@ -10,9 +10,9 @@
 - Data type agnostic: provide your own callbacks for *digging* rooms and corridors
 - RNG-independent: provide your own [0,1)-returning RNG
 - Configurable parameters: min/max room size, map size, upper room limit
-- C version does not use heap allocation and supports up to 32 rooms; this can be increased with `-D BSP_MAX_ROOMS=<n>` compile-time flag
-- Rooms are always added in multiples of 2
 - A leaf split area contains a room; the area's center point is always inside the room
+- C version does not use heap allocation and supports up to 32 rooms; this can be increased with `-D BSP_MAX_ROOMS=<n>` compile-time flag
+- C version is not reentrant
 
 ## Screenshots
 

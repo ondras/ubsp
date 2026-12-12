@@ -52,7 +52,7 @@ static bsp_config create_map(int width, int height) {
 
 static void check_layout(int width, int height, const char *rows[]) {
 	bsp_config config = create_map(width, height);
-	assert(bsp_generate(config) == 0);
+	assert(bsp_generate(&config) == 0);
 	const char symbols[] = { [BSP_TILE_WALL] = '#', [BSP_TILE_ROOM] = '.', [BSP_TILE_CORRIDOR] = '+' };
 	for (int y = 0; y < height; y++) {
 		assert(strlen(rows[y]) == (size_t)width);
@@ -70,7 +70,7 @@ static void check_room_size(float value, int width, int height) {
 	config.max_room_width = 5;
 	config.max_room_height = 3;
 	roll = value;
-	assert(bsp_generate(config) == 0);
+	assert(bsp_generate(&config) == 0);
 	int room_rows = 0;
 	for (int y = 0; y < map_height; y++) {
 		int room_tiles = 0;
@@ -104,7 +104,7 @@ static void check_nested_cuts(void) {
 	bsp_config config = create_map(40, 30);
 	config.max_rooms = 7;
 	config.debug_area = count_room;
-	assert(bsp_generate(config) == 0);
+	assert(bsp_generate(&config) == 0);
 	assert(rooms == config.max_rooms);
 	int room_tiles = 0, floor_tiles = 0;
 	int start_x = 0, start_y = 0;
@@ -124,8 +124,10 @@ static void check_nested_cuts(void) {
 }
 
 int main(void) {
-	assert(bsp_generate(create_map(3, 10)) != 0);
-	assert(bsp_generate(create_map(10, 2)) != 0);
+	bsp_config config = create_map(3, 10);
+	assert(bsp_generate(&config) != 0);
+	config = create_map(10, 2);
+	assert(bsp_generate(&config) != 0);
 	check_layout(4, 3, (const char *[]){ "####", "#..#", "####" });
 	check_layout(8, 3, (const char *[]){ "########", "#..++..#", "########" });
 	check_layout(4, 6, (const char *[]){ "####", "#..#", "##+#", "##+#", "#..#", "####" });

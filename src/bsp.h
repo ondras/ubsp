@@ -2,8 +2,8 @@
 
 #define BSP_H
 
-#ifndef BSP_MAX_AREAS
-#define BSP_MAX_AREAS 64
+#ifndef BSP_MAX_ROOMS
+#define BSP_MAX_ROOMS 32
 #endif
 
 typedef enum {
@@ -26,6 +26,6 @@ typedef struct {
   void (*debug_area)(int x, int y, int width, int height); // NULL disables debug output
 } bsp_config;
 
-int bsp_generate(bsp_config config);
+int bsp_generate(const bsp_config *config);
 
 #endif

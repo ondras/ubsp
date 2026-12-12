@@ -19,7 +19,7 @@ int main(void) {
 		.get_tile = get_tile, .set_tile = set_tile, .random = random_fraction,
 	};
 	srand((unsigned)time(NULL));
-	if (bsp_generate(config) != 0) {
+	if (bsp_generate(&config) != 0) {
 		fputs("Map generation failed.\n", stderr);
 		return EXIT_FAILURE;
 	}

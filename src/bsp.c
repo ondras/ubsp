@@ -29,19 +29,19 @@ static int random_in_range(int min, int max, float (*random)(void)) {
 }
 
 
-int bsp_generate(bsp_config config) {
-  static bsp_area areas[BSP_MAX_AREAS];
+int bsp_generate(const bsp_config *config) {
+  static bsp_area areas[2*BSP_MAX_ROOMS - 1];
 
-  if (config.max_rooms < 1) { return 1; }  // invalid max_rooms
-  if (config.min_room_width + 2 > config.map_width || config.min_room_height + 2 > config.map_height) { return 1; }  // invalid room size
+  if (config->max_rooms < 1) { return 1; }  // invalid max_rooms
+  if (config->min_room_width + 2 > config->map_width || config->min_room_height + 2 > config->map_height) { return 1; }  // invalid room size
 
   areas[0] = (bsp_area) {
-    .width = config.map_width,
-    .height = config.map_height,
+    .width = config->map_width,
+    .height = config->map_height,
     .cut = CUT_NONE
   };
 
-  int max_rooms = MIN(config.max_rooms, (BSP_MAX_AREAS + 1) / 2);
+  int max_rooms = MIN(config->max_rooms, BSP_MAX_ROOMS);
   int max_areas = 2*max_rooms - 1;
 
   int index = 0;
@@ -49,19 +49,12 @@ int bsp_generate(bsp_config config) {
 
   while (index < area_count) {
     if (area_count + 2 > max_areas) { break; } // no free space in stack
-
-    bsp_area new_areas[2];
-    int new_areas_count = bsp_split(&areas[index], new_areas, &config);
-
-    for (int i = 0; i < new_areas_count; i++) {
-      areas[area_count + i] = new_areas[i];
-    }
-    area_count += new_areas_count;
+    area_count += bsp_split(&areas[index], &areas[area_count], config);
     index++;
   }
 
   while (area_count --> 0) {
-    bsp_dig(&areas[area_count], &config);
+    bsp_dig(&areas[area_count], config);
   }
 
   return 0;
@@ -72,9 +65,9 @@ static int bsp_split(bsp_area *area, bsp_area *new_areas, const bsp_config *conf
   int horizontal_allowed = area->height >= (config->min_room_height + 2) * 2;
 
   if (vertical_allowed && horizontal_allowed) {
-    float idealRatio = ((float) config->min_room_width + config->max_room_width) / ((float)config->min_room_height + config->max_room_height);
-    float currentRatio = (float) area->width/area->height;
-    if (currentRatio > idealRatio) {
+    float ideal_ratio = ((float) config->min_room_width + config->max_room_width) / ((float)config->min_room_height + config->max_room_height);
+    float current_ratio = (float) area->width/area->height;
+    if (current_ratio > ideal_ratio) {
       return bsp_split_vertical(area, new_areas, config);
     } else {
       return bsp_split_horizontal(area, new_areas, config);
