@@ -181,8 +181,8 @@ function renderMap(canvas, mapWidth, mapHeight, maxRooms) {
     maxRooms,
     minRoomWidth: 5,
     minRoomHeight: 3,
-    maxRoomWidth: 10,
-    maxRoomHeight: 10,
+    maxRoomWidth: 12,
+    maxRoomHeight: 8,
     random: Math.random,
     getTile: (x, y) => tiles[y][x],
     setTile(x, y, tile) {
@@ -279,9 +279,9 @@ function renderMap2(canvas, mapWidth, mapHeight, maxRooms) {
     mapHeight,
     maxRooms,
     minRoomWidth: 5,
-    maxRoomWidth: 10,
+    maxRoomWidth: 12,
     minRoomHeight: 3,
-    maxRoomHeight: 10,
+    maxRoomHeight: 8,
     random: Math.random,
     getTile: (x, y) => tiles[y][x],
     setTile(x, y, tile) {

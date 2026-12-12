@@ -10,7 +10,7 @@ function renderMap(canvas: HTMLCanvasElement, mapWidth: number, mapHeight: numbe
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
 	generate({
 		mapWidth, mapHeight, maxRooms,
-		minRoomWidth: 5, minRoomHeight: 3, maxRoomWidth: 10, maxRoomHeight: 10,
+		minRoomWidth: 5, minRoomHeight: 3, maxRoomWidth: 12, maxRoomHeight: 8,
 		random: Math.random,
 		getTile: (x, y) => tiles[y][x],
 		setTile(x, y, tile) {
