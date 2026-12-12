@@ -1,4 +1,4 @@
-import { bsp_generate, type TileType, TILE_CORRIDOR, TILE_ROOM, TILE_WALL } from "../src/bsp.ts";
+import { generate, type TileType, TILE_CORRIDOR, TILE_ROOM, TILE_WALL } from "../src/bsp.ts";
 
 
 const FONT_SIZE = 16;
@@ -21,7 +21,7 @@ export function glyphAt(tiles: TileType[][], x: number, y: number) {
 
 function renderMap(canvas: HTMLCanvasElement, mapWidth: number, mapHeight: number, maxRooms: number) {
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
-	bsp_generate({
+	generate({
 		mapWidth, mapHeight, maxRooms,
 		minRoomWidth: 5, maxRoomWidth: 10, minRoomHeight: 3, maxRoomHeight: 10,
 		random: Math.random,

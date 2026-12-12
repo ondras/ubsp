@@ -1,4 +1,4 @@
-import { bsp_generate, type TileType, TILE_WALL, TILE_ROOM } from "../src/bsp.ts";
+import { generate, type TileType, TILE_WALL, TILE_ROOM } from "../src/bsp.ts";
 
 
 const TILE_SIZE = 10;
@@ -8,7 +8,7 @@ function renderMap(canvas: HTMLCanvasElement, mapWidth: number, mapHeight: numbe
 	canvas.height = mapHeight*TILE_SIZE;
 	const ctx = canvas.getContext("2d")!;
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
-	bsp_generate({
+	generate({
 		mapWidth, mapHeight, maxRooms,
 		minRoomWidth: 5, minRoomHeight: 3, maxRoomWidth: 10, maxRoomHeight: 10,
 		random: Math.random,

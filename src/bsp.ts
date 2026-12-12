@@ -31,7 +31,7 @@ export interface Config {
   random(): number;
 }
 
-export function bsp_generate(config: Config) {
+export function generate(config: Config) {
   if (config.minRoomWidth + 2 > config.mapWidth || config.minRoomHeight + 2 > config.mapHeight) {
     throw new Error("No room can be fitted");
   }

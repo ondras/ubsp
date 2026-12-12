@@ -5,7 +5,7 @@ var CUT_VERTICAL = 2;
 var TILE_WALL = 0;
 var TILE_ROOM = 1;
 var TILE_CORRIDOR = 2;
-function bsp_generate(config) {
+function generate(config) {
   if (config.minRoomWidth + 2 > config.mapWidth || config.minRoomHeight + 2 > config.mapHeight) {
     throw new Error("No room can be fitted");
   }
@@ -175,7 +175,7 @@ function renderMap(canvas, mapWidth, mapHeight, maxRooms) {
   const tiles = Array.from({
     length: mapHeight
   }, () => Array(mapWidth).fill(TILE_WALL));
-  bsp_generate({
+  generate({
     mapWidth,
     mapHeight,
     maxRooms,
@@ -274,7 +274,7 @@ function renderMap2(canvas, mapWidth, mapHeight, maxRooms) {
   const tiles = Array.from({
     length: mapHeight
   }, () => Array(mapWidth).fill(TILE_WALL));
-  bsp_generate({
+  generate({
     mapWidth,
     mapHeight,
     maxRooms,

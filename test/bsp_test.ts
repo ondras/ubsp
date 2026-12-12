@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bsp_generate, type Config, TILE_CORRIDOR, TILE_ROOM, TILE_WALL, type TileType } from "../src/bsp.ts";
+import { generate, type Config, TILE_CORRIDOR, TILE_ROOM, TILE_WALL, type TileType } from "../src/bsp.ts";
 
 function createMap(mapWidth: number, mapHeight: number) {
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
@@ -32,32 +32,32 @@ function render(tiles: TileType[][]) {
 Deno.test("rejects maps missing room for either wall margin", () => {
 	for (const [width, height] of [[3, 10], [10, 2]]) {
 		const { config } = createMap(width, height);
-		assert.throws(() => bsp_generate(config), /No room can be fitted/);
+		assert.throws(() => generate(config), /No room can be fitted/);
 	}
 });
 
 Deno.test("fits one room on the smallest allowed map", () => {
 	const { config, tiles } = createMap(4, 3);
-	bsp_generate(config);
+	generate(config);
 	assert.deepEqual(render(tiles), ["####", "#..#", "####"]);
 });
 
 Deno.test("connects rooms across a vertical cut", () => {
 	const { config, tiles } = createMap(8, 3);
-	bsp_generate(config);
+	generate(config);
 	assert.deepEqual(render(tiles), ["########", "#..++..#", "########"]);
 });
 
 Deno.test("connects rooms across a horizontal cut", () => {
 	const { config, tiles } = createMap(4, 6);
-	bsp_generate(config);
+	generate(config);
 	assert.deepEqual(render(tiles), ["####", "#..#", "##+#", "##+#", "#..#", "####"]);
 });
 
 Deno.test("room dimensions include both ends of the configured ranges", () => {
 	for (const [roll, width, height] of [[0, 2, 1], [0.999, 5, 3]]) {
 		const { config, tiles } = createMap(12, 10);
-		bsp_generate({ ...config, maxRooms: 1, maxRoomWidth: 5, maxRoomHeight: 3, random: () => roll });
+		generate({ ...config, maxRooms: 1, maxRoomWidth: 5, maxRoomHeight: 3, random: () => roll });
 		const roomRows = tiles.filter(row => row.includes(TILE_ROOM));
 		assert.equal(roomRows.length, height);
 		for (const row of roomRows) {
@@ -71,7 +71,7 @@ Deno.test("nested cuts respect the room limit and leave every floor tile reachab
 	const { config, tiles } = createMap(40, 30);
 	const maxRooms = 7;
 	let rooms = 0;
-	bsp_generate({ ...config, maxRooms, debugArea() { rooms++; } });
+	generate({ ...config, maxRooms, debugArea() { rooms++; } });
 	assert.equal(rooms, maxRooms);
 	const floor = tiles.flat().filter(tile => tile != TILE_WALL);
 	assert.equal(floor.filter(tile => tile == TILE_ROOM).length, maxRooms * 2);
