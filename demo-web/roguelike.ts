@@ -1,5 +1,4 @@
 import { bsp_generate, type TileType, TILE_CORRIDOR, TILE_ROOM, TILE_WALL } from "../src/bsp.ts";
-import { mapAttributes, readMapOptions } from "./map-options.ts";
 
 
 const FONT_SIZE = 16;
@@ -20,12 +19,10 @@ export function glyphAt(tiles: TileType[][], x: number, y: number) {
 	return neighbors.includes(TILE_ROOM) && corridors.length == 1 ? "+" : ".";
 }
 
-function renderMap(canvas: HTMLCanvasElement, element: HTMLElement) {
-	const options = readMapOptions(element);
-	const { mapWidth, mapHeight } = options;
+function renderMap(canvas: HTMLCanvasElement, mapWidth: number, mapHeight: number, maxRooms: number) {
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
 	bsp_generate({
-		...options,
+		mapWidth, mapHeight, maxRooms,
 		minRoomWidth: 5, maxRoomWidth: 10, minRoomHeight: 3, maxRoomHeight: 10,
 		random: Math.random,
 		getTile: (x, y) => tiles[y][x],
@@ -52,19 +49,19 @@ function renderMap(canvas: HTMLCanvasElement, element: HTMLElement) {
 	});
 }
 
-globalThis.customElements?.define("bsp-demo-roguelike", class RoguelikeDemo extends HTMLElement {
-	static observedAttributes = mapAttributes;
+class RoguelikeDemo extends HTMLElement {
 	private canvas?: HTMLCanvasElement;
 
 	connectedCallback() {
-		if (!this.canvas) {
-			this.canvas = document.createElement("canvas");
-			renderMap(this.canvas, this);
-		}
-		this.append(this.canvas);
+		if (this.canvas) { return; }
+		const canvas = document.createElement("canvas");
+		const width = Number(this.getAttribute("width")) || 40;
+		const height = Number(this.getAttribute("height")) || 25;
+		const maxRooms = Number(this.getAttribute("maxrooms")) || 8;
+		renderMap(canvas, width, height, maxRooms);
+		this.append(canvas);
+		this.canvas = canvas;
 	}
+}
 
-	attributeChangedCallback(_name: string, previous: string | null, value: string | null) {
-		if (this.canvas && previous != value) { renderMap(this.canvas, this); }
-	}
-});
+customElements.define("bsp-demo-roguelike", RoguelikeDemo);

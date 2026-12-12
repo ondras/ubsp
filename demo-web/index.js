@@ -1,21 +1,3 @@
-// map-options.ts
-var mapAttributes = [
-  "width",
-  "height",
-  "maxrooms"
-];
-function integerAttribute(element, name, minimum, fallback) {
-  const value = Number(element.getAttribute(name));
-  return Number.isSafeInteger(value) && value >= minimum ? value : fallback;
-}
-function readMapOptions(element) {
-  return {
-    mapWidth: integerAttribute(element, "width", 7, 40),
-    mapHeight: integerAttribute(element, "height", 5, 25),
-    maxRooms: integerAttribute(element, "maxrooms", 1, 8)
-  };
-}
-
 // ../src/bsp.ts
 var CUT_NONE = 0;
 var CUT_HORIZONTAL = 1;
@@ -186,9 +168,7 @@ function randomInRange(min, max, random) {
 
 // canvas.ts
 var TILE_SIZE = 10;
-function renderMap(canvas, element) {
-  const options = readMapOptions(element);
-  const { mapWidth, mapHeight } = options;
+function renderMap(canvas, mapWidth, mapHeight, maxRooms) {
   canvas.width = mapWidth * TILE_SIZE;
   canvas.height = mapHeight * TILE_SIZE;
   const ctx = canvas.getContext("2d");
@@ -196,7 +176,9 @@ function renderMap(canvas, element) {
     length: mapHeight
   }, () => Array(mapWidth).fill(TILE_WALL));
   bsp_generate({
-    ...options,
+    mapWidth,
+    mapHeight,
+    maxRooms,
     minRoomWidth: 5,
     minRoomHeight: 3,
     maxRoomWidth: 10,
@@ -215,19 +197,18 @@ function renderMap(canvas, element) {
   });
 }
 var CanvasDemo = class extends HTMLElement {
-  static observedAttributes = mapAttributes;
   canvas;
   connectedCallback() {
-    if (!this.canvas) {
-      this.canvas = document.createElement("canvas");
-      renderMap(this.canvas, this);
+    if (this.canvas) {
+      return;
     }
-    this.append(this.canvas);
-  }
-  attributeChangedCallback(_name, previous, value) {
-    if (this.canvas && previous != value) {
-      renderMap(this.canvas, this);
-    }
+    const canvas = document.createElement("canvas");
+    const width = Number(this.getAttribute("width")) || 40;
+    const height = Number(this.getAttribute("height")) || 25;
+    const maxRooms = Number(this.getAttribute("maxrooms")) || 8;
+    renderMap(canvas, width, height, maxRooms);
+    this.append(canvas);
+    this.canvas = canvas;
   }
 };
 customElements.define("bsp-demo-canvas", CanvasDemo);
@@ -289,14 +270,14 @@ function glyphAt(tiles, x, y) {
   const corridors = neighbors.filter((tile2) => tile2 == TILE_CORRIDOR);
   return neighbors.includes(TILE_ROOM) && corridors.length == 1 ? "+" : ".";
 }
-function renderMap2(canvas, element) {
-  const options = readMapOptions(element);
-  const { mapWidth, mapHeight } = options;
+function renderMap2(canvas, mapWidth, mapHeight, maxRooms) {
   const tiles = Array.from({
     length: mapHeight
   }, () => Array(mapWidth).fill(TILE_WALL));
   bsp_generate({
-    ...options,
+    mapWidth,
+    mapHeight,
+    maxRooms,
     minRoomWidth: 5,
     maxRoomWidth: 10,
     minRoomHeight: 3,
@@ -328,19 +309,19 @@ function renderMap2(canvas, element) {
     });
   });
 }
-globalThis.customElements?.define("bsp-demo-roguelike", class RoguelikeDemo extends HTMLElement {
-  static observedAttributes = mapAttributes;
+var RoguelikeDemo = class extends HTMLElement {
   canvas;
   connectedCallback() {
-    if (!this.canvas) {
-      this.canvas = document.createElement("canvas");
-      renderMap2(this.canvas, this);
+    if (this.canvas) {
+      return;
     }
-    this.append(this.canvas);
+    const canvas = document.createElement("canvas");
+    const width = Number(this.getAttribute("width")) || 40;
+    const height = Number(this.getAttribute("height")) || 25;
+    const maxRooms = Number(this.getAttribute("maxrooms")) || 8;
+    renderMap2(canvas, width, height, maxRooms);
+    this.append(canvas);
+    this.canvas = canvas;
   }
-  attributeChangedCallback(_name, previous, value) {
-    if (this.canvas && previous != value) {
-      renderMap2(this.canvas, this);
-    }
-  }
-});
+};
+customElements.define("bsp-demo-roguelike", RoguelikeDemo);

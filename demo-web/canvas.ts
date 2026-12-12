@@ -1,17 +1,15 @@
-import { mapAttributes, readMapOptions } from "./map-options.ts";
 import { bsp_generate, type TileType, TILE_WALL, TILE_ROOM } from "../src/bsp.ts";
+
 
 const TILE_SIZE = 10;
 
-function renderMap(canvas: HTMLCanvasElement, element: HTMLElement) {
-	const options = readMapOptions(element);
-	const { mapWidth, mapHeight } = options;
+function renderMap(canvas: HTMLCanvasElement, mapWidth: number, mapHeight: number, maxRooms: number) {
 	canvas.width = mapWidth*TILE_SIZE;
 	canvas.height = mapHeight*TILE_SIZE;
 	const ctx = canvas.getContext("2d")!;
 	const tiles = Array.from({ length: mapHeight }, () => Array<TileType>(mapWidth).fill(TILE_WALL));
 	bsp_generate({
-		...options,
+		mapWidth, mapHeight, maxRooms,
 		minRoomWidth: 5, minRoomHeight: 3, maxRoomWidth: 10, maxRoomHeight: 10,
 		random: Math.random,
 		getTile: (x, y) => tiles[y][x],
@@ -28,19 +26,17 @@ function renderMap(canvas: HTMLCanvasElement, element: HTMLElement) {
 }
 
 class CanvasDemo extends HTMLElement {
-	static observedAttributes = mapAttributes;
 	private canvas?: HTMLCanvasElement;
 
 	connectedCallback() {
-		if (!this.canvas) {
-			this.canvas = document.createElement("canvas");
-			renderMap(this.canvas, this);
-		}
-		this.append(this.canvas);
-	}
-
-	attributeChangedCallback(_name: string, previous: string | null, value: string | null) {
-		if (this.canvas && previous != value) { renderMap(this.canvas, this); }
+		if (this.canvas) { return; }
+		const canvas = document.createElement("canvas");
+		const width = Number(this.getAttribute("width")) || 40;
+		const height = Number(this.getAttribute("height")) || 25;
+		const maxRooms = Number(this.getAttribute("maxrooms")) || 8;
+		renderMap(canvas, width, height, maxRooms);
+		this.append(canvas);
+		this.canvas = canvas;
 	}
 }
 
