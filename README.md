@@ -13,6 +13,7 @@
 - A leaf split area contains a room; the area's center point is always inside the room
 - C version does not use heap allocation and supports up to 32 rooms; this can be increased with `-D BSP_MAX_ROOMS=<n>` compile-time flag
 - C version is not reentrant
+- Library code is hand-written, demos & tests are LLM-generated
 
 ## Screenshots
 
